@@ -10,23 +10,20 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: Run Laravel Pint
-              uses: aglipanci/laravel-pint-action@latest
+              # Pinned to the patch tag: upstream's moving v2 tag still points at 2.4.
+              uses: aglipanci/laravel-pint-action@2.6
               with:
                   verboseMode: true
                   testMode: true
-                  onlyDirty: true
                   configPath: ./pint.json
 
     check:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
-              #with:
-                  # Must be used to trigger workflow after push
-                  # token: ${{ secrets.ACCESS_TOKEN }}
+            - uses: actions/checkout@v7
 
             - uses: shivammathur/setup-php@v2
               with:
@@ -36,12 +33,8 @@ jobs:
             - name: Install dependencies
               run: composer install --no-interaction
 
-            - run: vendor/bin/rector --ansi
-
-            - uses: stefanzweifel/git-auto-commit-action@v6
-              with:
-                commit_message: '[rector] Rector fixes'
-                commit_author: 'Peter Elmered <peter@elmered.com>'
-                commit_user_email: 'peter@elmered.com'
+            - name: Check for Rector fixes
+              # Run "composer fix" locally to apply what this finds.
+              run: vendor/bin/rector --dry-run --no-progress-bar --ansi
 
             - uses: php-actions/phpstan@v3
